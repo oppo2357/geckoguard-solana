@@ -1,5 +1,6 @@
 # GeckoGuard — Autonomous Solana Pre-Trade Risk Guardrail & MCP Agent
 
+> **Live Demo**: https://geckoguard-solana-262249810904.us-central1.run.app  
 > **Data by [CoinGecko API](https://www.coingecko.com/en/api)** · Verified on-chain via **Solana Mainnet JSON-RPC**
 
 **GeckoGuard** is a zero-dependency **Model Context Protocol (MCP) server**, autonomous policy engine, CLI, and security control plane that protects Solana AI trading agents and DAO/Squads treasuries from sandwiched quotes, honeypot SPL authorities, spoofed-liquidity traps, and concentration risk.
