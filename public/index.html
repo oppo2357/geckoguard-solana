@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeckoGuard — Autonomous Solana Pre-Trade Risk Guardrail &amp; MCP Agent</title>
+  <meta
+    name="description"
+    content="Autonomous Solana pre-trade swap guardrail MCP server, grounded token due-diligence agent, Squads treasury policy watchdog, and new-pool scout powered by CoinGecko API and Solana RPC."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">GG</span>
+        <div>
+          <h1 class="brand-title">GeckoGuard</h1>
+          <p class="brand-sub">Solana Pre-Trade Guardrail MCP &amp; Autonomous Policy Agent</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Agent modules">
+        <button class="nav-tab is-active" data-tab="guard" id="tab-btn-guard">Swap Guardrail</button>
+        <button class="nav-tab" data-tab="dd" id="tab-btn-dd">Token Due Diligence</button>
+        <button class="nav-tab" data-tab="treasury" id="tab-btn-treasury">Squads Treasury</button>
+        <button class="nav-tab" data-tab="scout" id="tab-btn-scout">New-Pool Scout</button>
+        <button class="nav-tab" data-tab="mcp" id="tab-btn-mcp">MCP &amp; Audit Log</button>
+      </nav>
+
+      <div class="topbar-meta">
+        <span class="meta-item"><span class="meta-label">SLOT</span> <strong class="mono" id="hdr-slot">—</strong></span>
+        <span class="meta-item"><span class="meta-label">SOL</span> <strong class="mono" id="hdr-sol">—</strong></span>
+        <span class="meta-item"><span class="meta-label">MCP</span> <strong class="mono" id="hdr-mcp">4 tools</strong></span>
+        <button class="btn btn-subtle btn-sm" id="btn-open-key">API Key</button>
+        <a
+          class="cg-badge"
+          href="https://www.coingecko.com/en/api"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Data by CoinGecko API</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: PRE-TRADE SWAP GUARDRAIL -->
+    <section class="tab-panel is-active" id="panel-guard" role="region" aria-label="Pre-Trade Swap Guardrail">
+      <div class="scenario-bar">
+        <span class="field-label">LIVE GUARDRAIL TEST SCENARIOS (REAL SOLANA RPC + COINGECKO DATA)</span>
+        <div class="scenario-buttons">
+          <button class="chip-btn is-active" id="sc-clean-jup">1. Clean JUP Swap (Live Market)</button>
+          <button class="chip-btn" id="sc-sandwich">2. Sandwich / Bad Quote Trap (+9% Overpay)</button>
+          <button class="chip-btn" id="sc-nvdax">3. Tokenized Stock (NVDAx On-Chain Check)</button>
+          <button class="chip-btn" id="sc-whaleslip">4. Oversized Clip ($250k on Mid-Cap)</button>
+        </div>
+      </div>
+
+      <div class="split-layout">
+        <aside class="panel-card">
+          <div class="panel-head">
+            <h2>Proposed Agent Swap</h2>
+            <p class="panel-desc">Intercepts agent swap quotes before signing via 7 deterministic Solana + CoinGecko gates.</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="g-in-mint">Input Mint (default: USDC)</label>
+              <input type="text" id="g-in-mint" value="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" />
+            </div>
+            <div class="form-group full">
+              <label for="g-out-mint">Output Solana Mint Address</label>
+              <input type="text" id="g-out-mint" value="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN" />
+            </div>
+            <div class="form-group">
+              <label for="g-in-amt">Input Amount</label>
+              <input type="number" id="g-in-amt" value="1000" min="1" step="100" />
+            </div>
+            <div class="form-group">
+              <label for="g-out-amt">Quoted Output Qty</label>
+              <input type="number" id="g-out-amt" value="4150" min="0.0001" step="any" />
+            </div>
+            <div class="form-group">
+              <label for="g-max-gap">Max Quote Gap (bps)</label>
+              <input type="number" id="g-max-gap" value="150" min="10" max="2000" />
+            </div>
+            <div class="form-group">
+              <label for="g-max-impact">Max Clip Impact (bps)</label>
+              <input type="number" id="g-max-impact" value="250" min="10" max="5000" />
+            </div>
+          </div>
+
+          <div class="pane-actions">
+            <button class="btn btn-primary full-width" id="btn-run-guard">Evaluate 7-Gate Guardrail</button>
+          </div>
+
+          <div class="meta-block">
+            <div class="block-title">Cryptographic Policy Receipt</div>
+            <div class="kv-list" id="g-receipt-kv">
+              <div class="kv-row"><span>Receipt ID</span><strong class="mono">—</strong></div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="output-col">
+          <div class="verdict-banner" id="g-verdict-banner">
+            <div class="verdict-left">
+              <span class="verdict-pill pill-neutral" id="g-verdict-pill">PENDING</span>
+              <div>
+                <h3 id="g-verdict-title">Run guardrail evaluation to inspect live swap safety</h3>
+                <p id="g-verdict-action" class="panel-desc">Every verdict is grounded in live CoinGecko prices/pools and Solana mainnet SPL mint state.</p>
+              </div>
+            </div>
+            <div class="score-box">
+              <span class="meta-label">RISK SCORE</span>
+              <strong class="mono score-num" id="g-risk-score">—</strong>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-cell"><span class="kpi-label">Swap Notional</span><strong class="kpi-val mono" id="g-k-notional">—</strong><span class="kpi-sub mono" id="g-k-implied">—</span></div>
+            <div class="kpi-cell"><span class="kpi-label">CoinGecko Market Px</span><strong class="kpi-val mono" id="g-k-cgpx">—</strong><span class="kpi-sub mono" id="g-k-gap">—</span></div>
+            <div class="kpi-cell"><span class="kpi-label">Est. Clip Impact</span><strong class="kpi-val mono" id="g-k-impact">—</strong><span class="kpi-sub mono" id="g-k-pool">—</span></div>
+            <div class="kpi-cell"><span class="kpi-label">Solana Mint / Freeze</span><strong class="kpi-val mono" id="g-k-auth">—</strong><span class="kpi-sub mono" id="g-k-slot">—</span></div>
+          </div>
+
+          <div class="table-card">
+            <div class="card-head">
+              <h3>7-Gate Deterministic Policy Matrix</h3>
+              <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" class="foot-link">Data by CoinGecko API</a>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Gate</th>
+                    <th>Status</th>
+                    <th>Measured (Live)</th>
+                    <th>Policy Threshold</th>
+                    <th>Rationale</th>
+                  </tr>
+                </thead>
+                <tbody id="g-gates-body">
+                  <tr><td colspan="5" class="empty-cell">Evaluating live scenario...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="card-head">
+              <h3>Traceable Data Citations (Zero Hallucination Audit)</h3>
+            </div>
+            <div class="citations-list" id="g-citations-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: GROUNDED TOKEN DUE DILIGENCE -->
+    <section class="tab-panel" id="panel-dd" role="region" aria-label="Grounded Token Due Diligence">
+      <div class="toolbar-card">
+        <div class="search-row">
+          <div class="search-field">
+            <label for="dd-query" class="field-label">Solana Ticker or SPL Mint Address</label>
+            <div class="input-action-row">
+              <input type="text" id="dd-query" value="JUP" placeholder="JUP, BONK, WIF, NVDAx, TSLAx, or paste mint..." />
+              <button class="btn btn-primary" id="btn-run-dd">Generate Grounded DD Memo</button>
+              <button class="btn btn-subtle" id="btn-copy-dd">Copy Markdown</button>
+            </div>
+          </div>
+          <div class="quick-chips">
+            <button class="chip-btn dd-quick" data-q="JUP">JUP</button>
+            <button class="chip-btn dd-quick" data-q="NVDAx">NVDAx</button>
+            <button class="chip-btn dd-quick" data-q="BONK">BONK</button>
+            <button class="chip-btn dd-quick" data-q="WIF">WIF</button>
+            <button class="chip-btn dd-quick" data-q="RAY">RAY</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-cell"><span class="kpi-label">Verdict / Score</span><strong class="kpi-val mono" id="dd-k-verdict">—</strong><span class="kpi-sub mono" id="dd-k-mint">—</span></div>
+        <div class="kpi-cell"><span class="kpi-label">CoinGecko Spot Price</span><strong class="kpi-val mono" id="dd-k-price">—</strong><span class="kpi-sub">Live on-chain feed</span></div>
+        <div class="kpi-cell"><span class="kpi-label">Clean Solana TVL</span><strong class="kpi-val mono" id="dd-k-tvl">—</strong><span class="kpi-sub mono" id="dd-k-vol">—</span></div>
+        <div class="kpi-cell"><span class="kpi-label">Authorities / Top-10</span><strong class="kpi-val mono" id="dd-k-sec">—</strong><span class="kpi-sub mono" id="dd-k-holders">—</span></div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="table-card">
+          <div class="card-head">
+            <h3>Grounded Research Memo (Traceable Citations)</h3>
+            <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" class="foot-link">Data by CoinGecko API</a>
+          </div>
+          <pre class="memo-pre mono" id="dd-memo-pre">Run Due Diligence to produce a live, citation-backed memo.</pre>
+        </div>
+
+        <div class="table-card">
+          <div class="card-head">
+            <h3>Clean Indexed Solana Pools</h3>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pool</th>
+                  <th>DEX</th>
+                  <th class="num">TVL</th>
+                  <th class="num">24h Vol</th>
+                  <th class="num">24h Δ</th>
+                </tr>
+              </thead>
+              <tbody id="dd-pools-body">
+                <tr><td colspan="5" class="empty-cell">No token queried yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SQUADS TREASURY WATCHDOG -->
+    <section class="tab-panel" id="panel-treasury" role="region" aria-label="Squads Treasury Policy Agent">
+      <div class="split-layout">
+        <aside class="panel-card">
+          <div class="panel-head">
+            <h2>Treasury / Squads Policy</h2>
+            <p class="panel-desc">Audits live Solana vault holdings (SOL + SPL + Token-2022) and drafts liquidity-sized rebalance legs.</p>
+          </div>
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="tr-wallet">Solana Treasury / Multisig Address</label>
+              <input type="text" id="tr-wallet" value="MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa" />
+            </div>
+            <div class="form-group">
+              <label for="tr-min-stable">Min Stablecoin (%)</label>
+              <input type="number" id="tr-min-stable" value="25" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label for="tr-max-single">Max Single Asset (%)</label>
+              <input type="number" id="tr-max-single" value="50" min="5" max="100" />
+            </div>
+            <div class="form-group">
+              <label for="tr-max-tail">Max Long-Tail (%)</label>
+              <input type="number" id="tr-max-tail" value="15" min="0" max="100" />
+            </div>
+            <div class="form-group">
+              <label for="tr-burn">Monthly Burn (USD)</label>
+              <input type="number" id="tr-burn" value="25000" min="0" step="5000" />
+            </div>
+          </div>
+          <div class="pane-actions">
+            <button class="btn btn-primary full-width" id="btn-run-treasury">Audit Live Treasury</button>
+            <button class="btn btn-subtle full-width" id="btn-connect-tr-wallet">Use Connected Solana Wallet</button>
+            <button class="btn btn-subtle full-width" id="btn-copy-squads">Copy Squads Proposal Memo</button>
+          </div>
+        </aside>
+
+        <div class="output-col">
+          <div class="kpi-strip">
+            <div class="kpi-cell"><span class="kpi-label">Total Vault NAV</span><strong class="kpi-val mono" id="tr-k-nav">—</strong><span class="kpi-sub mono" id="tr-k-verdict">—</span></div>
+            <div class="kpi-cell"><span class="kpi-label">Stablecoin Buffer</span><strong class="kpi-val mono" id="tr-k-stable">—</strong><span class="kpi-sub mono" id="tr-k-runway">—</span></div>
+            <div class="kpi-cell"><span class="kpi-label">Long-Tail Exposure</span><strong class="kpi-val mono" id="tr-k-tail">—</strong><span class="kpi-sub">Non-major SPL tokens</span></div>
+            <div class="kpi-cell"><span class="kpi-label">Rebalance Legs</span><strong class="kpi-val mono" id="tr-k-legs">—</strong><span class="kpi-sub">Sized to CoinGecko depth</span></div>
+          </div>
+
+          <div class="table-card">
+            <div class="card-head">
+              <h3>Policy Compliance &amp; Proposed Rebalance Plan</h3>
+              <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" class="foot-link">Data by CoinGecko API</a>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th>Asset</th>
+                    <th class="num">Target Delta</th>
+                    <th class="num">TWAP Chunks</th>
+                    <th class="num">Est. Impact/Leg</th>
+                    <th>Rationale</th>
+                  </tr>
+                </thead>
+                <tbody id="tr-rebalance-body">
+                  <tr><td colspan="6" class="empty-cell">Run a treasury audit to inspect rebalance legs.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="card-head">
+              <h3>Live On-Chain Vault Holdings (Solana RPC + CoinGecko Pricing)</h3>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Asset</th>
+                    <th>Category</th>
+                    <th class="num">Balance</th>
+                    <th class="num">CG Price</th>
+                    <th class="num">Value (USD)</th>
+                    <th class="num">Weight</th>
+                    <th class="num">Best Pool TVL</th>
+                  </tr>
+                </thead>
+                <tbody id="tr-holdings-body">
+                  <tr><td colspan="7" class="empty-cell">Run audit to enumerate live SPL &amp; SOL balances.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUTONOMOUS NEW-POOL SCOUT -->
+    <section class="tab-panel" id="panel-scout" role="region" aria-label="Autonomous New-Pool Scout">
+      <div class="toolbar-card">
+        <div class="scout-controls">
+          <div>
+            <h2>Autonomous Solana New-Pool Scout</h2>
+            <p class="panel-desc">Screens live CoinGecko new &amp; trending Solana pools against Solana RPC mint/freeze authority and liquidity depth gates.</p>
+          </div>
+          <div class="scout-inputs">
+            <label class="inline-lbl">Min TVL ($) <input type="number" id="sc-min-tvl" value="15000" step="5000" class="w-110" /></label>
+            <label class="inline-lbl">Min 24h Vol ($) <input type="number" id="sc-min-vol" value="5000" step="1000" class="w-110" /></label>
+            <button class="btn btn-primary" id="btn-run-scout">Run Live Pool Scout</button>
+            <button class="btn btn-subtle" id="btn-copy-scout">Copy Digest</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-cell"><span class="kpi-label">Pools Scanned</span><strong class="kpi-val mono" id="sc-k-total">—</strong><span class="kpi-sub">Live CoinGecko feed</span></div>
+        <div class="kpi-cell"><span class="kpi-label">ALLOW (Clean)</span><strong class="kpi-val mono txt-pos" id="sc-k-allow">—</strong><span class="kpi-sub">Passed all gates</span></div>
+        <div class="kpi-cell"><span class="kpi-label">WARN (Review)</span><strong class="kpi-val mono txt-warn" id="sc-k-warn">—</strong><span class="kpi-sub">Elevated risk flags</span></div>
+        <div class="kpi-cell"><span class="kpi-label">BLOCKED (Dropped)</span><strong class="kpi-val mono txt-neg" id="sc-k-block">—</strong><span class="kpi-sub">Thin/spoof/authority traps</span></div>
+      </div>
+
+      <div class="table-card">
+        <div class="card-head">
+          <h3>Surviving Solana Pool Candidates</h3>
+          <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer" class="foot-link">Data by CoinGecko API</a>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Verdict</th>
+                <th>Pool</th>
+                <th>DEX</th>
+                <th class="num">TVL (USD)</th>
+                <th class="num">24h Vol</th>
+                <th>Solana Authorities</th>
+                <th class="num">Score</th>
+                <th>Screening Reasons</th>
+              </tr>
+            </thead>
+            <tbody id="sc-candidates-body">
+              <tr><td colspan="8" class="empty-cell">Click "Run Live Pool Scout" to screen newly launched &amp; trending Solana pools.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card" style="margin-top:14px;">
+        <div class="card-head">
+          <h3>Automatically Dropped Traps (Sample)</h3>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Verdict</th>
+                <th>Pool</th>
+                <th class="num">TVL (USD)</th>
+                <th class="num">24h Vol</th>
+                <th>Rejection Reasons</th>
+              </tr>
+            </thead>
+            <tbody id="sc-blocked-body">
+              <tr><td colspan="5" class="empty-cell">No blocked pools loaded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MCP SERVER & TRACEABLE DECISION LOG -->
+    <section class="tab-panel" id="panel-mcp" role="region" aria-label="MCP Integration and Decision Audit Log">
+      <div class="two-col-grid">
+        <div class="table-card">
+          <div class="card-head">
+            <h3>Model Context Protocol (MCP) Server Integration</h3>
+            <span class="tag tag-allow">JSON-RPC 2.0 STDIO</span>
+          </div>
+          <div class="mcp-body">
+            <p class="panel-desc">Plug GeckoGuard directly into Claude Code, Cursor, Codex, or any MCP-compatible Solana AI trading agent so every trade is checked against CoinGecko &amp; Solana RPC before signing:</p>
+            <pre class="memo-pre mono">{
+  "mcpServers": {
+    "geckoguard-solana": {
+      "command": "node",
+      "args": ["dist/src/mcp.js"],
+      "env": {
+        "COINGECKO_API_KEY": "",
+        "COINGECKO_API_TIER": "public",
+        "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
+      }
+    }
+  }
+}</pre>
+            <div class="block-title" style="margin-top:14px;">Exposed MCP Tools</div>
+            <div id="mcp-tools-list" class="citations-list"></div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="card-head">
+            <h3>Live SHA-256 Decision Audit Log</h3>
+            <button class="btn btn-subtle btn-xs" id="btn-refresh-log">Refresh</button>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Receipt</th>
+                  <th>Tool</th>
+                  <th>Subject</th>
+                  <th>Verdict</th>
+                  <th class="num">Risk</th>
+                  <th>Summary</th>
+                </tr>
+              </thead>
+              <tbody id="decision-log-body">
+                <tr><td colspan="6" class="empty-cell">Run any guardrail or agent tool to record fingerprinted receipts.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>GeckoGuard · Open-Source Solana AI Agent Guardrail &amp; MCP Server (MIT License)</span>
+      <span>
+        Market, pool &amp; pricing data powered by
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer"><strong>Data by CoinGecko API</strong></a>
+        · On-chain verification via Solana Mainnet JSON-RPC
+      </span>
+    </div>
+  </footer>
+
+  <!-- SESSION API KEY MODAL -->
+  <div class="modal-backdrop is-hidden" id="key-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>CoinGecko API Key (Session Only)</h3>
+        <button class="btn btn-subtle btn-xs" id="btn-close-key">Close</button>
+      </div>
+      <p class="panel-desc">Optional: supply a CoinGecko Analyst/Pro API key for 500 RPM. Kept strictly in memory for this session and never saved.</p>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="cg-tier">Tier</label>
+          <select id="cg-tier">
+            <option value="public">Public (No Key)</option>
+            <option value="pro">Analyst / Lite / Pro (x-cg-pro-api-key)</option>
+            <option value="demo">Demo (x-cg-demo-api-key)</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="cg-key">API Key</label>
+          <input type="password" id="cg-key" placeholder="CG-..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-subtle" id="btn-clear-key">Reset</button>
+        <button class="btn btn-primary" id="btn-save-key">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "name": "geckoguard-solana",
+  "version": "1.0.0",
+  "description": "Autonomous Solana pre-trade risk guardrail MCP server, grounded token due-diligence agent, Squads treasury policy watchdog, and new-pool scout powered by CoinGecko API and Solana RPC.",
+  "type": "module",
+  "main": "dist/src/server.js",
+  "bin": {
+    "geckoguard-mcp": "dist/src/mcp.js",
+    "geckoguard": "dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --enable-source-maps dist/src/server.js",
+    "dev": "tsc -p tsconfig.json && node --enable-source-maps dist/src/server.js",
+    "mcp": "node --enable-source-maps dist/src/mcp.js",
+    "cli": "node --enable-source-maps dist/src/cli.js",
+    "test": "tsc -p tsconfig.json && node --test dist/tests/*.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "solana",
+    "coingecko",
+    "mcp",
+    "ai-agents",
+    "guardrail",
+    "treasury",
+    "squads",
+    "due-diligence",
+    "defi-safety"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
