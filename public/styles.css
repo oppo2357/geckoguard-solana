@@ -809,3 +809,15 @@ select:focus {
     grid-template-columns: 1fr;
   }
 }
+
+.main-nav { flex-wrap: wrap; }
+.split-layout > *, .form-grid > *, .topbar-inner > * { min-width: 0; }
+@media (max-width: 700px) {
+  .topbar { position: static; }
+  .main-nav { width: 100%; }
+  .nav-tab { flex: 1 1 42%; white-space: normal; min-height: 40px; padding: 5px; }
+  .topbar-meta { flex-wrap: wrap; }
+}
+.citation-top, .kv-row { flex-wrap: wrap; }
+.citation-row, .kv-row, .memo-pre { overflow-wrap: anywhere; }
+.two-col-grid > * { min-width: 0; }
